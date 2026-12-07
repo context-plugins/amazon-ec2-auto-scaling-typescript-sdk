@@ -1,0 +1,20 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { activitySchema, type Activity } from "./activity.js";
+
+export type DetachInstancesAnswer = {
+  /** The activities related to detaching the instances from the Auto Scaling group. */
+  activities?: Activity[];
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const detachInstancesAnswerSchema: Schema<DetachInstancesAnswer> = s.object<DetachInstancesAnswer>(
+  {
+    activities: s.optional(s.array(s.lazy(() => activitySchema))),
+    _keysMap: {
+      activities: "Activities",
+    },
+  },
+  { additionalProperties: s.json() },
+);

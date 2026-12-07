@@ -1,0 +1,164 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { blockDeviceMappingSchema, type BlockDeviceMapping } from "./block-device-mapping.js";
+import { instanceMetadataOptionsSchema, type InstanceMetadataOptions } from "./instance-metadata-options.js";
+import { instanceMonitoringSchema, type InstanceMonitoring } from "./instance-monitoring.js";
+
+export type CreateLaunchConfigurationType = {
+  /** The name of the launch configuration. This name must be unique per Region per account. */
+  launchConfigurationName: string;
+  /**
+   * The ID of the Amazon Machine Image (AMI) that was assigned during registration. For more
+   * information, see Find a Linux AMI in the Amazon EC2 User Guide. If you specify InstanceId, an
+   * ImageId is not required.
+   */
+  imageId?: string;
+  /**
+   * The name of the key pair. For more information, see Amazon EC2 key pairs and Amazon EC2
+   * instances in the Amazon EC2 User Guide.
+   */
+  keyName?: string;
+  /**
+   * A list that contains the security group IDs to assign to the instances in the Auto Scaling
+   * group. For more information, see Control traffic to your Amazon Web Services resources using
+   * security groups in the Amazon Virtual Private Cloud User Guide.
+   */
+  securityGroups?: string[];
+  /** Available for backward compatibility. */
+  classicLinkVpcId?: string;
+  /** Available for backward compatibility. */
+  classicLinkVpcSecurityGroups?: string[];
+  /**
+   * The user data to make available to the launched EC2 instances. For more information, see
+   * Instance metadata and user data (Linux) and Instance metadata and user data (Windows). If you
+   * are using a command line tool, base64-encoding is performed for you, and you can load the text
+   * from a file. Otherwise, you must provide base64-encoded text. User data is limited to 16 KB.
+   */
+  userData?: string;
+  /**
+   * The ID of the instance to use to create the launch configuration. The new launch configuration
+   * derives attributes from the instance, except for the block device mapping. To create a launch
+   * configuration with a block device mapping or override any other instance attributes, specify
+   * them as part of the same request. For more information, see Create a launch configuration in
+   * the Amazon EC2 Auto Scaling User Guide.
+   */
+  instanceId?: string;
+  /**
+   * Specifies the instance type of the EC2 instance. For information about available instance
+   * types, see Available instance types in the Amazon EC2 User Guide. If you specify InstanceId, an
+   * InstanceType is not required.
+   */
+  instanceType?: string;
+  /**
+   * The ID of the kernel associated with the AMI. We recommend that you use PV-GRUB instead of
+   * kernels and RAM disks. For more information, see User provided kernels in the Amazon EC2 User
+   * Guide.
+   */
+  kernelId?: string;
+  /**
+   * The ID of the RAM disk to select. We recommend that you use PV-GRUB instead of kernels and RAM
+   * disks. For more information, see User provided kernels in the Amazon EC2 User Guide.
+   */
+  ramdiskId?: string;
+  /**
+   * The block device mapping entries that define the block devices to attach to the instances at
+   * launch. By default, the block devices specified in the block device mapping for the AMI are
+   * used. For more information, see Block device mappings in the Amazon EC2 User Guide.
+   */
+  blockDeviceMappings?: BlockDeviceMapping[];
+  instanceMonitoring?: InstanceMonitoring;
+  /**
+   * The maximum hourly price to be paid for any Spot Instance launched to fulfill the request. Spot
+   * Instances are launched when the price you specify exceeds the current Spot price. For more
+   * information, see Request Spot Instances for fault-tolerant and flexible applications in the
+   * Amazon EC2 Auto Scaling User Guide. Valid Range: Minimum value of 0.001 When you change your
+   * maximum price by creating a new launch configuration, running instances will continue to run as
+   * long as the maximum price for those running instances is higher than the current Spot price.
+   */
+  spotPrice?: string;
+  /**
+   * The name or the Amazon Resource Name (ARN) of the instance profile associated with the IAM role
+   * for the instance. The instance profile contains the IAM role. For more information, see IAM
+   * role for applications that run on Amazon EC2 instances in the Amazon EC2 Auto Scaling User
+   * Guide.
+   */
+  iamInstanceProfile?: string;
+  /**
+   * Specifies whether the launch configuration is optimized for EBS I/O (true) or not (false). The
+   * optimization provides dedicated throughput to Amazon EBS and an optimized configuration stack
+   * to provide optimal I/O performance. This optimization is not available with all instance types.
+   * Additional fees are incurred when you enable EBS optimization for an instance type that is not
+   * EBS-optimized by default. For more information, see Amazon EBS-optimized instances in the
+   * Amazon EC2 User Guide. The default value is false.
+   */
+  ebsOptimized?: boolean;
+  /**
+   * Specifies whether to assign a public IPv4 address to the group's instances. If the instance is
+   * launched into a default subnet, the default is to assign a public IPv4 address, unless you
+   * disabled the option to assign a public IPv4 address on the subnet. If the instance is launched
+   * into a nondefault subnet, the default is not to assign a public IPv4 address, unless you
+   * enabled the option to assign a public IPv4 address on the subnet. If you specify true, each
+   * instance in the Auto Scaling group receives a unique public IPv4 address. For more information,
+   * see Provide network connectivity for your
+   */
+  associatePublicIpAddress?: boolean;
+  /**
+   * The tenancy of the instance, either default or dedicated. An instance with dedicated tenancy
+   * runs on isolated, single-tenant hardware and can only be launched into a VPC. To launch
+   * dedicated instances into a shared tenancy VPC (a VPC with the instance placement tenancy
+   * attribute set to default), you must set the value of this property to dedicated. If you specify
+   * PlacementTenancy, you must specify at least one subnet for VPCZoneIdentifier when you create
+   * your group. Valid values: default | dedicated
+   */
+  placementTenancy?: string;
+  metadataOptions?: InstanceMetadataOptions;
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const createLaunchConfigurationTypeSchema: Schema<CreateLaunchConfigurationType> =
+  s.object<CreateLaunchConfigurationType>(
+    {
+      launchConfigurationName: s.string(),
+      imageId: s.optional(s.string()),
+      keyName: s.optional(s.string()),
+      securityGroups: s.optional(s.array(s.string())),
+      classicLinkVpcId: s.optional(s.string()),
+      classicLinkVpcSecurityGroups: s.optional(s.array(s.string())),
+      userData: s.optional(s.string()),
+      instanceId: s.optional(s.string()),
+      instanceType: s.optional(s.string()),
+      kernelId: s.optional(s.string()),
+      ramdiskId: s.optional(s.string()),
+      blockDeviceMappings: s.optional(s.array(s.lazy(() => blockDeviceMappingSchema))),
+      instanceMonitoring: s.optional(s.lazy(() => instanceMonitoringSchema)),
+      spotPrice: s.optional(s.string()),
+      iamInstanceProfile: s.optional(s.string()),
+      ebsOptimized: s.optional(s.boolean()),
+      associatePublicIpAddress: s.optional(s.boolean()),
+      placementTenancy: s.optional(s.string()),
+      metadataOptions: s.optional(s.lazy(() => instanceMetadataOptionsSchema)),
+      _keysMap: {
+        launchConfigurationName: "LaunchConfigurationName",
+        imageId: "ImageId",
+        keyName: "KeyName",
+        securityGroups: "SecurityGroups",
+        classicLinkVpcId: "ClassicLinkVPCId",
+        classicLinkVpcSecurityGroups: "ClassicLinkVPCSecurityGroups",
+        userData: "UserData",
+        instanceId: "InstanceId",
+        instanceType: "InstanceType",
+        kernelId: "KernelId",
+        ramdiskId: "RamdiskId",
+        blockDeviceMappings: "BlockDeviceMappings",
+        instanceMonitoring: "InstanceMonitoring",
+        spotPrice: "SpotPrice",
+        iamInstanceProfile: "IamInstanceProfile",
+        ebsOptimized: "EbsOptimized",
+        associatePublicIpAddress: "AssociatePublicIpAddress",
+        placementTenancy: "PlacementTenancy",
+        metadataOptions: "MetadataOptions",
+      },
+    },
+    { additionalProperties: s.json() },
+  );
